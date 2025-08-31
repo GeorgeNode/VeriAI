@@ -11,7 +11,15 @@ import { asyncHandler } from '@/middleware/errorHandler';
 const router = Router();
 const aiService = new AIService();
 const verificationService = new VerificationService();
-const contractService = new ContractService();
+
+// Lazy instantiation to ensure env vars are loaded
+let contractService: ContractService;
+const getContractService = () => {
+  if (!contractService) {
+    contractService = new ContractService();
+  }
+  return contractService;
+};
 
 /**
  * @route   GET /api/user/:userAddress/generations
@@ -79,7 +87,7 @@ router.get(
     const { userAddress } = req.params;
     const { page = 1, limit = 20 } = req.query;
 
-    const nfts = await contractService.getUserNFTs({
+    const nfts = await getContractService().getUserNFTs({
       userAddress,
       page: parseInt(page as string),
       limit: parseInt(limit as string),
@@ -111,7 +119,7 @@ router.get(
         page: 1,
         limit: 1,
       }),
-      contractService.getUserNFTs({
+      getContractService().getUserNFTs({
         userAddress,
         page: 1,
         limit: 1,

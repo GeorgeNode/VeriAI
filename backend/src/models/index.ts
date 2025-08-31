@@ -63,19 +63,18 @@ export interface IVerification extends Document {
 const VerificationSchema = new Schema<IVerification>({
   prompt: { type: String, required: true },
   output: { type: String, required: true },
-  aiModel: { type: String, required: true, index: true },
-  outputHash: { type: String, required: true, index: true },
-  userAddress: { type: String, required: true, index: true },
+  aiModel: { type: String, required: true },
+  outputHash: { type: String, required: true },
+  userAddress: { type: String, required: true },
   signature: { type: String, required: true },
   status: { 
     type: String, 
     enum: ['pending', 'verified', 'challenged', 'rejected'], 
-    default: 'pending',
-    index: true 
+    default: 'pending'
   },
   timestamp: { type: Date, default: Date.now },
   verifiedAt: { type: Date },
-  attestationId: { type: String, index: true },
+  attestationId: { type: String },
   fdcProof: { type: Schema.Types.Mixed },
   challenges: [{ type: Schema.Types.ObjectId, ref: 'Challenge' }],
   metadata: { type: Schema.Types.Mixed, default: {} }

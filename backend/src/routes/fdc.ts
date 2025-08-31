@@ -7,7 +7,15 @@ import {
 } from '@/middleware/validation';
 
 const router = Router();
-const contractController = new ContractController();
+
+// Lazy instantiation to ensure env vars are loaded
+let contractController: ContractController;
+const getController = () => {
+  if (!contractController) {
+    contractController = new ContractController();
+  }
+  return contractController;
+};
 
 /**
  * @route   POST /api/fdc/attestation
@@ -17,7 +25,7 @@ const contractController = new ContractController();
 router.post(
   '/attestation',
   validateFDCAttestationSubmission,
-  asyncHandler(contractController.submitAttestation)
+  asyncHandler(async (req, res) => getController().submitAttestation(req, res))
 );
 
 /**

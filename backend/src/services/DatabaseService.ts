@@ -1,3 +1,4 @@
+import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { logger } from '@/utils/logger';
 import {
@@ -68,9 +69,28 @@ interface NFTData {
 
 export class DatabaseService {
   private isConnected: boolean = false;
+  private connectionPromise: Promise<void> | null = null;
 
   constructor() {
-    this.connect();
+    // Load environment variables
+    dotenv.config();
+    // Don't connect immediately, wait for first use
+  }
+
+  /**
+   * Ensure database connection
+   */
+  private async ensureConnection(): Promise<void> {
+    if (this.isConnected) {
+      return;
+    }
+    
+    if (this.connectionPromise) {
+      return this.connectionPromise;
+    }
+    
+    this.connectionPromise = this.connect();
+    return this.connectionPromise;
   }
 
   /**
@@ -78,7 +98,11 @@ export class DatabaseService {
    */
   private async connect(): Promise<void> {
     try {
-      const mongoUri = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb://localhost:27017/veriai-dev';
+      const mongoUri = process.env.MONGODB_URI;
+      
+      if (!mongoUri) {
+        throw new Error('MONGODB_URI environment variable is required');
+      }
       
       await mongoose.connect(mongoUri, {
         serverSelectionTimeoutMS: 5000,
@@ -135,6 +159,7 @@ export class DatabaseService {
 
   // AI Generation methods
   async saveGeneration(generation: AIGenerationData): Promise<void> {
+    await this.ensureConnection();
     try {
       const doc = new AIGeneration({
         requestId: generation.requestId,

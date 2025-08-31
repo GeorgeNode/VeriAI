@@ -9,7 +9,15 @@ import {
 } from '@/middleware/validation';
 
 const router = Router();
-const contractController = new ContractController();
+
+// Lazy instantiation to ensure env vars are loaded
+let contractController: ContractController;
+const getController = () => {
+  if (!contractController) {
+    contractController = new ContractController();
+  }
+  return contractController;
+};
 
 /**
  * @route   POST /api/nft/mint
@@ -19,7 +27,7 @@ const contractController = new ContractController();
 router.post(
   '/mint',
   validateNFTMinting,
-  asyncHandler(contractController.mintNFT)
+  asyncHandler(async (req, res) => getController().mintNFT(req, res))
 );
 
 /**
@@ -30,7 +38,7 @@ router.post(
 router.get(
   '/:tokenId',
   validateTokenId,
-  asyncHandler(contractController.getNFT)
+  asyncHandler(async (req, res) => getController().getNFT(req, res))
 );
 
 /**
@@ -42,7 +50,7 @@ router.get(
   '/user/:userAddress',
   validateEthereumAddress,
   validatePagination,
-  asyncHandler(contractController.getUserNFTs)
+  asyncHandler(async (req, res) => getController().getUserNFTs(req, res))
 );
 
 /**
@@ -52,7 +60,7 @@ router.get(
  */
 router.get(
   '/stats',
-  asyncHandler(contractController.getStats)
+  asyncHandler(async (req, res) => getController().getStats(req, res))
 );
 
 export default router;
